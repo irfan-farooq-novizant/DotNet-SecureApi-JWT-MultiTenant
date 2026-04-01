@@ -1,24 +1,43 @@
+using Microsoft.AspNetCore.Identity.Data;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 [ApiController]
 [Route("api/auth")]
 public class AuthController : ControllerBase
 {
+    private readonly AppDbContext _dbContext;
     private readonly JwtTokenService _jwtTokenService;
 
-    public AuthController(JwtTokenService jwtTokenService)
+    public AuthController(AppDbContext dbContext, JwtTokenService jwtTokenService)
     {
+        _dbContext = dbContext;
         _jwtTokenService = jwtTokenService;
     }
 
     [HttpPost("login")]
-    public IActionResult Login()
+    public async Task<IActionResult> Login(LoginRequest request)
     {
-        // 🔴 DEMO ONLY: replace with DB / identity check later
-        var userId = "123";
-        var email = "user@test.com";
+        var user = await _dbContext.Users.FirstOrDefaultAsync(x => x.Email == request.Email);
 
-        var token = _jwtTokenService.GenerateToken(userId, email);
+        if (user == null)
+        {
+            return Unauthorized("Invalid email or password");
+        }
+
+        var hasher = new PasswordHasher<object>();
+
+        var result = hasher.VerifyHashedPassword(
+            null,
+            user.PasswordHash,
+            request.Password);
+
+        if (result == PasswordVerificationResult.Failed)
+            return Unauthorized("Invalid credentials");
+
+
+        var token = _jwtTokenService.GenerateToken(user.Id.ToString(), user.Email);
 
         return Ok(new { access_token = token });
     }

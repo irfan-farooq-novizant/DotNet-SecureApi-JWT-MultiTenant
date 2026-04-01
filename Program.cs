@@ -4,7 +4,7 @@ using Microsoft.IdentityModel.Tokens;
 using System.Text;
 
 using Microsoft.EntityFrameworkCore;
-// using DotNet-SecureApi-JWT-MultiTenant.Infrastructure.Persistence;
+// using Infrastructure.Persistence;
 
 
 var builder = WebApplication.CreateBuilder(args);
