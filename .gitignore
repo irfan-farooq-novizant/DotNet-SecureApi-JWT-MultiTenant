@@ -54,5 +54,4 @@ TestResult.xml
 nunit-*.xml
 
 # Ignore solution/project files - Added by Irfan
-*.csproj
 *.sln

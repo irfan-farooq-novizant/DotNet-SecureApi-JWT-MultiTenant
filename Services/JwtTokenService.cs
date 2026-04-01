@@ -16,11 +16,16 @@ public class JwtTokenService
     {
         var jwtSettings = _configuration.GetSection("Jwt");
 
+        var tenantId = email.Split("@")[1].ToLowerInvariant();
+
+        Console.WriteLine($"Generating token for tenant: {tenantId}");
+
         var claims = new[]
         {
             new Claim(JwtRegisteredClaimNames.Sub, userId),
             new Claim(JwtRegisteredClaimNames.Email, email),
-            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+            new Claim("tenantId", tenantId)
         };
 
         var key = new SymmetricSecurityKey(
